@@ -1,0 +1,35 @@
+// Example Tailscale ACL policy for devserve.
+// Dev machines are tagged tag:dev-server and publish local dev servers over
+// Tailscale Serve (HTTPS) on the configured port ranges only.
+{
+	// Only tailnet admins may apply the server tag.
+	"tagOwners": {
+		"tag:dev-server": ["autogroup:admin"],
+	},
+
+	"grants": [
+		// Personal devices (phone, laptop, desktop) may reach tagged dev machines
+		// on HTTPS dev ports published by devserve: Vite (5173-5199) and wrangler (8787-8799).
+		{
+			"src": ["autogroup:member"],
+			"dst": ["tag:dev-server"],
+			"ip":  ["tcp:5173-5199", "tcp:8787-8799"],
+		},
+	],
+
+	"tests": [
+		{
+			"src":    "you@example.com",
+			"accept": ["tag:dev-server:5173", "tag:dev-server:8787"],
+			"deny": [
+				"tag:dev-server:22",
+				"tag:dev-server:80",
+				"tag:dev-server:9229",
+			],
+		},
+		{
+			"src":  "tag:dev-server",
+			"deny": ["tag:dev-server:22", "tag:dev-server:5173", "tag:dev-server:8787"],
+		},
+	],
+}

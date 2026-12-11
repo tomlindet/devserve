@@ -1,0 +1,14 @@
+[Unit]
+Description=Publish local dev servers on the tailnet (devserve)
+After=network-online.target
+
+[Service]
+ExecStart=%h/.local/bin/devserve
+Environment=PYTHONUNBUFFERED=1
+Restart=on-failure
+RestartSec=5
+# Stop the serve children with devserve, which ends their Tailscale sessions.
+KillMode=control-group
+
+[Install]
+WantedBy=default.target
